@@ -13,7 +13,7 @@ export const Route = createFileRoute("/decisao")({
       {
         name: "description",
         content:
-          "Tomou uma decisão por Jesus assistindo ao Um Sonho de Natal? Registre aqui para a NIB Grande Circular caminhar com você.",
+          "Tomou uma decisão por Jesus assistindo a Um Sonho de Natal? Registre aqui para a NIB Grande Circular caminhar com você.",
       },
       { property: "og:title", content: "Fiz uma decisão — Um Sonho de Natal" },
       {
@@ -168,7 +168,7 @@ function DecisaoPage() {
             Fiz uma <span className="text-gold">decisão</span>
           </h1>
           <p className="mx-auto mb-5 mt-3 max-w-[440px] text-[15px] leading-relaxed opacity-90">
-            Você tomou uma decisão por Jesus assistindo ao <b>Um Sonho de Natal</b>? Que alegria! Preencha seus
+            Você tomou uma decisão por Jesus assistindo a <b>Um Sonho de Natal</b>? Que alegria! Preencha seus
             dados para a NIB Grande Circular caminhar com você.
           </p>
         </div>
