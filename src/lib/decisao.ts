@@ -75,8 +75,8 @@ export function validaDecisao(input: unknown): Decisao {
   return d;
 }
 
-function hojeManaus() {
-  const p = Object.fromEntries(
+function partesManaus(d: Date) {
+  return Object.fromEntries(
     new Intl.DateTimeFormat("en-CA", {
       timeZone: "America/Manaus",
       year: "numeric",
@@ -87,13 +87,21 @@ function hojeManaus() {
       weekday: "short",
       hourCycle: "h23",
     })
-      .formatToParts(new Date())
+      .formatToParts(d)
       .map((x) => [x.type, x.value]),
   );
+}
+
+function hojeManaus() {
+  const agora = new Date();
+  let p = partesManaus(agora);
+  // Madrugada (até 5h): ainda conta como a sessão das 20h da noite anterior.
+  const madrugada = Number(p.hour) < 5;
+  if (madrugada) p = partesManaus(new Date(agora.getTime() - 6 * 3600 * 1000));
   // Sessão provável: sáb/dom têm 17h e 20h; quem envia antes das 19h30 assistiu a das 17h.
   const minutos = Number(p.hour) * 60 + Number(p.minute);
   const fimDeSemana = p.weekday === "Sat" || p.weekday === "Sun";
-  const sessao = fimDeSemana && minutos < 19 * 60 + 30 ? "17:00" : "20:00";
+  const sessao = !madrugada && fimDeSemana && minutos < 19 * 60 + 30 ? "17:00" : "20:00";
   return {
     iso: `${p.year}-${p.month}-${p.day}`,
     br: `${p.day}/${p.month}/${p.year}`,
