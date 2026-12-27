@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 // Opções iguais às da "Ficha de Decisão" (Google Forms da secretaria).
 export const ESTADOS_CIVIS = ["Solteiro", "Casado", "Viúvo"] as const;
+export const SEXOS = ["Masculino", "Feminino"] as const;
 export const DECISOES = [
   "Aceitar Jesus como Senhor e Salvador",
   "Reconciliar/Renovar meu compromisso com Jesus",
@@ -12,6 +13,7 @@ export type Decisao = {
   telefone: string;
   email: string;
   estadoCivil: string;
+  sexo: string;
   idade: number;
   decisao: string;
   consentimento: boolean;
@@ -26,6 +28,7 @@ const ENTRY = {
   telefone: "entry.1715561521",
   email: "entry.1581776081",
   estadoCivil: "entry.72616806",
+  sexo: "entry.1378152967",
   idade: "entry.2084425241",
   decisao: "entry.1621394609",
   evento: "entry.1826771221",
@@ -49,6 +52,7 @@ export function validaDecisao(input: unknown): Decisao {
     telefone: limpa(b.telefone, 20),
     email: limpa(b.email, 120),
     estadoCivil: limpa(b.estadoCivil, 20),
+    sexo: limpa(b.sexo, 20),
     idade: parseInt(String(b.idade ?? ""), 10),
     decisao: limpa(b.decisao, 80),
     consentimento: b.consentimento === true,
@@ -60,6 +64,7 @@ export function validaDecisao(input: unknown): Decisao {
     d.nome.length < 3 ||
     digitos.length < 10 ||
     !(ESTADOS_CIVIS as readonly string[]).includes(d.estadoCivil) ||
+    !(SEXOS as readonly string[]).includes(d.sexo) ||
     !(d.idade > 0 && d.idade < 121) ||
     !(DECISOES as readonly string[]).includes(d.decisao) ||
     !d.consentimento ||
@@ -102,6 +107,7 @@ export const enviarDecisao = createServerFn({ method: "POST" })
       p.set(ENTRY.telefone, d.telefone);
       if (d.email) p.set(ENTRY.email, d.email);
       p.set(ENTRY.estadoCivil, d.estadoCivil);
+      p.set(ENTRY.sexo, d.sexo);
       p.set(ENTRY.idade, String(d.idade));
       p.set(ENTRY.decisao, d.decisao);
       p.set(ENTRY.evento, evento);
@@ -132,6 +138,7 @@ export const enviarDecisao = createServerFn({ method: "POST" })
             whatsapp: digitos,
             email: d.email || null,
             estadoCivil: d.estadoCivil,
+            sexo: d.sexo,
             idade: d.idade,
             decisao: CODIGO_DECISAO[d.decisao],
             decisaoTexto: d.decisao,

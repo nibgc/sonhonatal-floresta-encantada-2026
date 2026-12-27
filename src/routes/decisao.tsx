@@ -4,7 +4,7 @@ import { Heart, Loader2, TreePine } from "lucide-react";
 
 import logo from "@/assets/sonho-de-natal-logo.png";
 import forest from "@/assets/floresta-encantada.png";
-import { DECISOES, ESTADOS_CIVIS, enviarDecisao } from "@/lib/decisao";
+import { DECISOES, ESTADOS_CIVIS, SEXOS, enviarDecisao } from "@/lib/decisao";
 
 export const Route = createFileRoute("/decisao")({
   head: () => ({
@@ -90,6 +90,7 @@ function DecisaoPage() {
   const [telefone, setTelefone] = useState("");
   const [email, setEmail] = useState("");
   const [estadoCivil, setEstadoCivil] = useState("");
+  const [sexo, setSexo] = useState("");
   const [idade, setIdade] = useState("");
   const [decisao, setDecisao] = useState("");
   const [consentimento, setConsentimento] = useState(false);
@@ -107,6 +108,7 @@ function DecisaoPage() {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       return setErro("Confira o e-mail (ou deixe em branco).");
     if (!estadoCivil) return setErro("Escolha seu estado civil.");
+    if (!sexo) return setErro("Escolha o sexo.");
     if (!(idadeN > 0 && idadeN < 121)) return setErro("Coloque sua idade.");
     if (!decisao) return setErro("Escolha qual decisão você tomou.");
     if (!consentimento) return setErro("Marque a autorização para podermos falar com você.");
@@ -114,7 +116,7 @@ function DecisaoPage() {
     setEnviando(true);
     try {
       await enviarDecisao({
-        data: { nome, telefone, email, estadoCivil, idade: idadeN, decisao, consentimento, site },
+        data: { nome, telefone, email, estadoCivil, sexo, idade: idadeN, decisao, consentimento, site },
       });
       setEnviado(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -235,6 +237,17 @@ function DecisaoPage() {
                 <div className="grid grid-cols-3 gap-2 max-[360px]:grid-cols-1">
                   {ESTADOS_CIVIS.map((v) => (
                     <Opcao key={v} compacta name="estadoCivil" value={v} label={ROTULO_ESTADO[v]} checked={estadoCivil === v} onChange={setEstadoCivil} />
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset className="mb-4">
+                <legend className="mb-1.5 text-[15px] font-bold">
+                  Sexo <span className="text-destructive">*</span>
+                </legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {SEXOS.map((v) => (
+                    <Opcao key={v} compacta name="sexo" value={v} label={v} checked={sexo === v} onChange={setSexo} />
                   ))}
                 </div>
               </fieldset>
