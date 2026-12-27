@@ -82,12 +82,27 @@ function hojeManaus() {
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      weekday: "short",
+      hourCycle: "h23",
     })
       .formatToParts(new Date())
       .map((x) => [x.type, x.value]),
   );
-  return { iso: `${p.year}-${p.month}-${p.day}`, br: `${p.day}/${p.month}/${p.year}` };
+  // Sessão provável: sáb/dom têm 17h e 20h; quem envia antes das 19h30 assistiu a das 17h.
+  const minutos = Number(p.hour) * 60 + Number(p.minute);
+  const fimDeSemana = p.weekday === "Sat" || p.weekday === "Sun";
+  const sessao = fimDeSemana && minutos < 19 * 60 + 30 ? "17:00" : "20:00";
+  return {
+    iso: `${p.year}-${p.month}-${p.day}`,
+    br: `${p.day}/${p.month}/${p.year}`,
+    sessao,
+  };
 }
+
+const INTEGRACAO_URL_PADRAO =
+  "https://nib-integracao.rodrigosamp.chatgpt.site/api/decisoes-online";
 
 export const enviarDecisao = createServerFn({ method: "POST" })
   .inputValidator(validaDecisao)
@@ -96,7 +111,7 @@ export const enviarDecisao = createServerFn({ method: "POST" })
 
     const env = process.env;
     const dia = hojeManaus();
-    const evento = `${env.EVENTO_NOME || "Um Sonho de Natal – Floresta Encantada"} (transmissão online, ${dia.br})`;
+    const evento = `${env.EVENTO_NOME || "Um Sonho de Natal – Floresta Encantada"} (transmissão online, ${dia.br}, sessão das ${dia.sessao.slice(0, 2)}h)`;
     const digitos = d.telefone.replace(/\D/g, "");
 
     // 1) Ficha de Decisão (Google Forms) — sempre
@@ -125,13 +140,14 @@ export const enviarDecisao = createServerFn({ method: "POST" })
 
     // 2) Painel de Decisões (sistema do Rodrigo) — quando configurado na Vercel
     let painelOk: boolean | null = null;
-    if (env.INTEGRACAO_URL && env.INTEGRACAO_TOKEN) {
+    const segredo = env.DECISOES_ONLINE_SECRET || env.INTEGRACAO_TOKEN;
+    if (segredo) {
       try {
-        const r = await fetch(env.INTEGRACAO_URL, {
+        const r = await fetch(env.INTEGRACAO_URL || INTEGRACAO_URL_PADRAO, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${env.INTEGRACAO_TOKEN}`,
+            Authorization: `Bearer ${segredo}`,
           },
           body: JSON.stringify({
             nome: d.nome,
@@ -144,6 +160,8 @@ export const enviarDecisao = createServerFn({ method: "POST" })
             decisaoTexto: d.decisao,
             eventId: Number(env.EVENTO_ID || 2),
             eventDate: dia.iso,
+            sessionTime: dia.sessao,
+            sessaoInferida: true,
             origem: "online",
             consentimento: true,
             criadoEm: new Date().toISOString(),
